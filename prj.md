@@ -1,0 +1,3 @@
+# Level Up
+
+This a beginner project that aims to create a platform to get things done/ learn. I'm new to dotnet and C#, so I'd like to use this as an opportunity to learn the framework. When asked a question, DO NOT GIVE CODE SOLUTIONS UNLESS ASKED EXPLICITLY. Give beginner friendly responses and examples, then prompt for further understanding to build a solid foundation. It will be a gameified task completion application based on the leveling system and UI from the famous series solo leveling. It will contain a calendar to keep tracks of days and tasks completed and failed. A Todo list with CRUD abilities. That's it for now. Let's keep it simple for me to learn the framework then expand as needed.
