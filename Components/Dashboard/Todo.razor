@@ -1,17 +1,28 @@
+@using LevelUp.Data
 @using LevelUp.Models
+@using Microsoft.EntityFrameworkCore
+@inject LevelUpDbContext Db
 
 <h3>Climb the Mountain</h3>
 
-<form>
+<EditForm OnSubmit="AddTask" Model="newTask" FormName="TaskForm">
     <div>
-        <label>
+        <label for="task-title">
             Task Title:
-            <InputText @bind-Value="newTaskTitle" />
         </label>
-
-        <button type="button" class="btn-primary" @onclick="AddTask">Add Challenge</button>
+        <InputText type="text" @bind-Value="newTask.Title" />
+        <button type="submit" class="btn-primary">Add Challenge</button>
     </div>
-</form>
+</EditForm>
+
+@if (newTask.Title.Length != 0 && string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <p class="alert alert-danger">@ErrorMessage</p>
+}
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <p class="alert alert-success">@SuccessMessage</p>
+}
 
 @if (Tasks.Count == 0)
 {
@@ -19,29 +30,65 @@
 }
 else
 {
+    <p>@Tasks.Count</p>
     <ul>
         @foreach (var item in Tasks)
         {
-            <li>@item.Title</li>
+            <li>
+                <input type="checkbox" id="@item.Title" />
+                <label>@item.Title</label>
+            </li>
         }
     </ul>
 }
 
 @code {
-    private string newTaskTitle = "";
+    // Create a blank task for the form from out TodoTask model
+    private TodoTask newTask = new TodoTask();
     private List<TodoTask> Tasks = new();
 
-    private void AddTask()
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    // Load tasks from database
+    protected override async Task OnInitializedAsync()
     {
-        if (string.IsNullOrWhiteSpace(newTaskTitle))
-            return;
+        Tasks = await Db.TodoTasks
+        .OrderByDescending(t => t.CreatedAt)
+        .ToListAsync();
 
-        var task = new TodoTask
+        Console.WriteLine(Tasks);
+    }
+
+    private async Task AddTask()
+    {
+        newTask.Title = newTask.Title.Trim();
+        
+        if (string.IsNullOrWhiteSpace(newTask.Title)) return;
+
+        try 
         {
-            Title = newTaskTitle.Trim()
-        };
+            await Db.TodoTasks.AddAsync(newTask);
+            await Db.SaveChangesAsync();
 
-        Tasks.Add(task);
-        newTaskTitle = "";
+            SuccessMessage = "Task added successfully!";
+
+            // Reloads the list
+            Tasks.Add(newTask);
+            // Reset the form
+            newTask = new TodoTask();
+        } 
+        catch (Exception ex) 
+        {
+            Console.WriteLine($"Error adding task: {ex.Message}");
+            ErrorMessage = "Failed to save your task!";
+        }
+        
+        
+    }
+
+    private void DeleteTask()
+    {
+
     }
 }

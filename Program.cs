@@ -1,10 +1,14 @@
 using LevelUp.Components;
+using LevelUp.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddDbContext<LevelUpDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("LevelUpDb")));
 
 var app = builder.Build();
 
@@ -23,5 +27,11 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<LevelUpDbContext>();
+    db.Database.EnsureCreated();
+}
 
 app.Run();
