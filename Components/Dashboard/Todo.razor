@@ -1,0 +1,47 @@
+@using LevelUp.Models
+
+<h3>Climb the Mountain</h3>
+
+<form>
+    <div>
+        <label>
+            Task Title:
+            <InputText @bind-Value="newTaskTitle" />
+        </label>
+
+        <button type="button" class="btn-primary" @onclick="AddTask">Add Challenge</button>
+    </div>
+</form>
+
+@if (Tasks.Count == 0)
+{
+    <p>Add a task you lazy bum...</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in Tasks)
+        {
+            <li>@item.Title</li>
+        }
+    </ul>
+}
+
+@code {
+    private string newTaskTitle = "";
+    private List<TodoTask> Tasks = new();
+
+    private void AddTask()
+    {
+        if (string.IsNullOrWhiteSpace(newTaskTitle))
+            return;
+
+        var task = new TodoTask
+        {
+            Title = newTaskTitle.Trim()
+        };
+
+        Tasks.Add(task);
+        newTaskTitle = "";
+    }
+}

@@ -60,6 +60,20 @@ This plan targets learning velocity first, then polish.
      - `UpdatedAt`
      - `CompletedAt` (optional)
      - `FailedAt` (optional)
+     - `Attribute` (required, enum)
+
+     Examples of TaskAttributes:
+      Strength → workouts per week
+
+      Agility → skill learning & adaptability
+
+      Vitality → sleep, diet, energy metrics
+
+      Intelligence → study hours & skill acquisition
+
+      Perception → journaling, reflection, social awareness
+
+      Luck → networking & attempts made
    - `DaySummary`
      - `Date`
      - `CompletedCount`
